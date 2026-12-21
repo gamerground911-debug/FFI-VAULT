@@ -1,56 +1,221 @@
+
 <!DOCTYPE html>
 <html lang="hi">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>FFI VAULT</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#101010;color:white;font-family:Arial,sans-serif}
-header{background:#e50914;padding:17px;text-align:center;font-size:25px;font-weight:bold}
-.announcement{background:#fff;color:#111;padding:10px;text-align:center}
-nav{display:flex;justify-content:space-around;background:#222;padding:13px}
+header{background:#e50914;padding:20px;text-align:center;font-size:27px;font-weight:bold}
+.announcement{background:white;color:#111;padding:12px;text-align:center}
+nav{display:flex;justify-content:space-around;background:#222;padding:14px}
 nav a{color:white;text-decoration:none}
-main{padding:18px}
+main{max-width:600px;margin:auto;padding:18px}
 h2{color:#ff3030}
-.search{width:100%;padding:13px;border:0;border-radius:7px}
-.card{background:#222;padding:15px;margin-top:15px;border-radius:10px}
-.price{color:#ff4545;font-size:22px;font-weight:bold}
-button{background:#e50914;color:white;border:0;padding:12px 18px;border-radius:6px}
+.card{background:#222;padding:18px;margin:15px 0;border-radius:12px}
+input,select{width:100%;padding:13px;margin:8px 0;border:0;border-radius:7px;font-size:16px}
+button{background:#e50914;color:white;border:0;padding:13px 18px;border-radius:7px;font-size:16px;width:100%;margin-top:10px}
+button:disabled{opacity:.5}
+.message{padding:12px;margin-top:12px;border-radius:7px;display:none;overflow-wrap:anywhere}
 footer{text-align:center;padding:25px;color:#aaa}
+.hidden{display:none}
 </style>
 </head>
 <body>
+
 <header>FFI VAULT</header>
 <div class="announcement">FFI VAULT में आपका स्वागत है!</div>
+
 <nav>
-<a href="#">होम</a>
-<a href="#listing">लिस्टिंग</a>
-<a href="#login">लॉगिन</a>
+<a href="#home">होम</a>
+<a href="#account">खाता</a>
 </nav>
+
 <main>
-<h2>अपना पसंदीदा सामान खोजें</h2>
-<input class="search" placeholder="यहाँ खोजें...">
-<section id="listing">
-<h2>नई लिस्टिंग</h2>
+<section id="home">
+<h2>FFI VAULT में आपका स्वागत है</h2>
 <div class="card">
-<h3>उदाहरण प्रोडक्ट</h3>
-<p>यहाँ प्रोडक्ट की जानकारी दिखाई जाएगी।</p>
-<div class="price">₹49</div>
-<button>अभी बुक करें</button>
+<p>अपना खाता बनाएँ और FFI VAULT से जुड़ें।</p>
 </div>
 </section>
-<section id="login">
-<h2>लॉगिन / साइनअप</h2>
+
+<section id="account">
+<h2>साइनअप करें</h2>
 <div class="card">
-<input class="search" placeholder="यूज़रनेम">
-<br><br>
-<input class="search" type="password" placeholder="पासवर्ड">
-<br><br>
-<button>लॉगिन</button>
+<input id="signupEmail" type="email" placeholder="ईमेल पता">
+<input id="signupUsername" type="text" placeholder="यूज़रनेम">
+<input id="signupPassword" type="password" placeholder="पासवर्ड (कम से कम 8 अक्षर)">
+<select id="signupRole">
+<option value="buyer">खरीदार</option>
+<option value="seller">विक्रेता</option>
+</select>
+<button id="signupBtn" onclick="signup()">साइनअप करें</button>
+<div id="signupMessage" class="message"></div>
+</div>
+
+<h2>लॉगिन करें</h2>
+<div class="card">
+<input id="loginEmail" type="email" placeholder="ईमेल पता">
+<input id="loginPassword" type="password" placeholder="पासवर्ड">
+<button id="loginBtn" onclick="login()">लॉगिन करें</button>
+<div id="loginMessage" class="message"></div>
+</div>
+
+<div id="profile" class="card hidden">
+<h2>आपका खाता</h2>
+<p id="profileName"></p>
+<p id="profileRole"></p>
+<button onclick="logout()">लॉगआउट करें</button>
 </div>
 </section>
 </main>
+
 <footer>© FFI VAULT</footer>
+
+<script>
+const SUPABASE_URL = "https://plpluxxwokdjrwhzjfds.supabase.co";
+const SUPABASE_KEY = "sb_publishable_Im-frV6MwCcZavrHHI0J9A_3rLyfx8x";
+
+const client = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+function showMessage(id, message, success=false) {
+  const box = document.getElementById(id);
+  box.style.display = "block";
+  box.style.background = success ? "#174b27" : "#571b1b";
+  box.textContent = message;
+}
+
+async function signup() {
+  const email = document.getElementById("signupEmail").value.trim();
+  const username = document.getElementById("signupUsername").value.trim();
+  const password = document.getElementById("signupPassword").value;
+  const role = document.getElementById("signupRole").value;
+  const btn = document.getElementById("signupBtn");
+
+  if (!email || !username || !password) {
+    showMessage("signupMessage", "सभी जानकारी भरें।");
+    return;
+  }
+
+  if (password.length < 8) {
+    showMessage("signupMessage", "पासवर्ड कम से कम 8 अक्षरों का होना चाहिए।");
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = "कृपया प्रतीक्षा करें...";
+
+  const {data, error} = await client.auth.signUp({
+    email,
+    password,
+    options: {
+      emailRedirectTo: "https://gamerground911-debug.github.io/FFI-VAULT/",
+      data: {username, role}
+    }
+  });
+
+  btn.disabled = false;
+  btn.textContent = "साइनअप करें";
+
+  if (error) {
+    showMessage("signupMessage", error.message);
+    return;
+  }
+
+  if (data.session) {
+    showMessage("signupMessage", "आपका खाता बन गया है!", true);
+    await loadProfile();
+  } else {
+    showMessage("signupMessage",
+      "साइनअप सफल हुआ! अपने ईमेल में पुष्टि लिंक खोलकर खाता सक्रिय करें।",
+      true
+    );
+  }
+}
+
+async function login() {
+  const email = document.getElementById("loginEmail").value.trim();
+  const password = document.getElementById("loginPassword").value;
+  const btn = document.getElementById("loginBtn");
+
+  if (!email || !password) {
+    showMessage("loginMessage", "ईमेल और पासवर्ड भरें।");
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = "लॉगिन हो रहा है...";
+
+  const {error} = await client.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  btn.disabled = false;
+  btn.textContent = "लॉगिन करें";
+
+  if (error) {
+    showMessage("loginMessage", error.message);
+    return;
+  }
+
+  showMessage("loginMessage", "लॉगिन सफल हुआ!", true);
+  await loadProfile();
+}
+
+async function loadProfile() {
+  const {data:{user}} = await client.auth.getUser();
+
+  if (!user) return;
+
+  const {data, error} = await client
+    .from("profiles")
+    .select("username, role")
+    .eq("id", user.id)
+    .single();
+
+  if (error) {
+    showMessage("loginMessage",
+      "लॉगिन हो गया, लेकिन प्रोफाइल लोड नहीं हुई: " + error.message
+    );
+    return;
+  }
+
+  document.getElementById("profileName").textContent =
+    "यूज़रनेम: " + data.username;
+
+  document.getElementById("profileRole").textContent =
+    "खाते का प्रकार: " +
+    (data.role === "seller" ? "विक्रेता" : "खरीदार");
+
+  document.getElementById("profile").classList.remove("hidden");
+}
+
+async function logout() {
+  const {error} = await client.auth.signOut();
+
+  if (error) {
+    alert(error.message);
+    return;
+  }
+
+  document.getElementById("profile").classList.add("hidden");
+  alert("आप लॉगआउट हो गए हैं।");
+}
+
+client.auth.onAuthStateChange((event, session) => {
+  if (session) {
+    setTimeout(loadProfile, 0);
+  } else {
+    document.getElementById("profile").classList.add("hidden");
+  }
+});
+</script>
 </body>
 </html>
