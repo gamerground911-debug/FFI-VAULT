@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FFI VAULT</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101010;color:white;font-family:Arial,sans-serif}
+header{background:#e50914;padding:17px;text-align:center;font-size:25px;font-weight:bold}
+.announcement{background:#fff;color:#111;padding:10px;text-align:center}
+nav{display:flex;justify-content:space-around;background:#222;padding:13px}
+nav a{color:white;text-decoration:none}
+main{padding:18px}
+h2{color:#ff3030}
+.search{width:100%;padding:13px;border:0;border-radius:7px}
+.card{background:#222;padding:15px;margin-top:15px;border-radius:10px}
+.price{color:#ff4545;font-size:22px;font-weight:bold}
+button{background:#e50914;color:white;border:0;padding:12px 18px;border-radius:6px}
+footer{text-align:center;padding:25px;color:#aaa}
+</style>
+</head>
+<body>
+<header>FFI VAULT</header>
+<div class="announcement">FFI VAULT में आपका स्वागत है!</div>
+<nav>
+<a href="#">होम</a>
+<a href="#listing">लिस्टिंग</a>
+<a href="#login">लॉगिन</a>
+</nav>
+<main>
+<h2>अपना पसंदीदा सामान खोजें</h2>
+<input class="search" placeholder="यहाँ खोजें...">
+<section id="listing">
+<h2>नई लिस्टिंग</h2>
+<div class="card">
+<h3>उदाहरण प्रोडक्ट</h3>
+<p>यहाँ प्रोडक्ट की जानकारी दिखाई जाएगी।</p>
+<div class="price">₹49</div>
+<button>अभी बुक करें</button>
+</div>
+</section>
+<section id="login">
+<h2>लॉगिन / साइनअप</h2>
+<div class="card">
+<input class="search" placeholder="यूज़रनेम">
+<br><br>
+<input class="search" type="password" placeholder="पासवर्ड">
+<br><br>
+<button>लॉगिन</button>
+</div>
+</section>
+</main>
+<footer>© FFI VAULT</footer>
+</body>
+</html>
